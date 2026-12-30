@@ -8,4 +8,4 @@ client.once('ready', () => {
   console.log(`Conectado como ${client.user.tag}`);
 });
 
-client.login('');
+client.login(process.env.discordtoken)
