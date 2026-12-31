@@ -1,11 +1,32 @@
 const { Client, GatewayIntentBits } = require('discord.js');
+const { joinVoiceChannel } = require('@discordjs/voice');
 
 const client = new Client({
-  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers, GatewayIntentBits.MessageContent]
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.MessageContent,
+    GatewayIntentBits.GuildVoiceStates,
+  ],
 });
 
-client.once('ready', () => {
-  console.log(`Conectado como ${client.user.tag}`);
+client.on('messageCreate', (message) => {
+  if (message.author.bot) return;
+
+  if (message.content === '!entrar') {
+    const canal = message.member?.voice.channel;
+    if (!canal) {
+      return message.reply('Primero métete a una sala de voz.');
+    }
+
+    joinVoiceChannel({
+      channelId: canal.id,
+      guildId: canal.guild.id,
+      adapterCreator: canal.guild.voiceAdapterCreator,
+    });
+
+    message.reply(`Me uní a **${canal.name}**.`);
+  }
 });
 
-client.login(process.env.discordtoken)
+client.login(process.env.discordtoken);
