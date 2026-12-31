@@ -30,3 +30,21 @@ client.on('messageCreate', (message) => {
 });
 
 client.login(process.env.discordtoken);
+client.on('messageCreate', (message) => {
+  if (message.author.bot) return;
+
+  if (message.content === '!entrar') {
+    const canal = message.member?.voice.channel;
+    if (!canal) {
+      return message.reply('¡Primero métete a un canal de voz!');
+    }
+
+    joinVoiceChannel({
+      channelId: canal.id,
+      guildId: canal.guild.id,
+      adapterCreator: canal.guild.voiceAdapterCreator,
+    });
+
+    message.reply(`Me uní a **${canal.name}**.`);
+  }
+});
